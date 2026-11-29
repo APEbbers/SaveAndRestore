@@ -50,6 +50,8 @@ import Parameters_SaveAndRestore
 import webbrowser
 import time
 
+mw: QMainWindow = Gui.getMainWindow()
+
 # Get the resources
 pathIcons = Parameters_SaveAndRestore.ICON_LOCATION
 pathUI = Parameters_SaveAndRestore.UI_LOCATION
@@ -58,70 +60,86 @@ sys.path.append(pathUI)
 
 
 def DarkMode():
-    import xml.etree.ElementTree as ET
+    import defusedxml.ElementTree as ET
     import os
 
     # Define the standard result
     IsDarkTheme = False
+    if mw.palette().windowText().color().lightness() > mw.palette().window().color().lightness():
+        IsDarkTheme = True
 
     # Get the current stylesheet for FreeCAD
     FreeCAD_preferences = App.ParamGet("User parameter:BaseApp/Preferences/MainWindow")
     currentStyleSheet = FreeCAD_preferences.GetString("StyleSheet")
+    currentTheme = FreeCAD_preferences.GetString("Theme")
+    currentOverlay = FreeCAD_preferences.GetString("OverlayActiveStyleSheet")
 
     # if no stylesheet is selected return
     if currentStyleSheet is None or currentStyleSheet == "":
         return
 
     # FreeCAD Dark is part of FreeCAD, so set the result to True manually
-    if currentStyleSheet == "FreeCAD Dark.qss":
+    if (
+        currentStyleSheet.lower() == "freecad dark.qss"
+        or currentTheme.lower() == "freecad dark"
+        or "dark theme" in currentOverlay.lower()
+    ):
         return True
 
     # OpenLight and OpenDark are from one addon. Set the currentStyleSheet value to the addon folder
-    if "OpenLight.qss" in currentStyleSheet:
+    if "openlight.qss" in currentStyleSheet.lower():
         return False
-    if "OpenDark.qss" in currentStyleSheet:
+    if "opendark.qss" in currentStyleSheet.lower():
         return True
+    if "opentheme.qss" in currentStyleSheet.lower():
+        if "opendark" in currentTheme.lower():
+            return True
+        if "openlight" in currentTheme.lower():
+            return False
 
     path = os.path.dirname(__file__)
     # Get the folder with add-ons
-    for i in range(2):
+    for i in range(1):
         # Starting point
         path = os.path.dirname(path)
 
     # Go through the sub-folders
     for root, dirs, files in os.walk(path):
         for name in dirs:
-
-            # if the current stylesheet matches a sub directory, try to get the package.xml
-            if currentStyleSheet.replace(".qss", "").lower() in name.lower():
-                try:
-                    packageXML = os.path.join(path, name, "package.xml")
+            # # if the current stylesheet matches a sub directory, try to get the package.xml
+            packageXML = os.path.join(path, name, "package.xml")
+            try:
+                
+                if os.path.exists(packageXML):
 
                     # Get the tree and root of the xml file
                     tree = ET.parse(packageXML)
                     treeRoot = tree.getroot()
-
-                    # Get all the tag elements
-                    elements = []
                     namespaces = {"i": "https://wiki.freecad.org/Package_Metadata"}
-                    elements = treeRoot.findall(
-                        ".//i:content/i:preferencepack/i:tag", namespaces
+                    pack =  treeRoot.findall(
+                        ".//i:content/i:preferencepack", namespaces
                     )
 
-                    # go throug all tags. If 'dark' in the element text, this is a dark theme
-                    for element in elements:
-                        if "dark" in element.text.lower():
-                            IsDarkTheme = True
-                            break
+                    for element in pack:
+                        for child in element.iter():
+                            if child.text.lower() == currentStyleSheet.lower():
+                                for child2 in element.iter():
+                                    if child2.text is not None and child2.text.lower() == "dark":
+                                        return True
+                                    if child2.text is not None and child2.text.lower() == "light":
+                                        return False
 
-                except Exception:
-                    if not os.path.isfile(packageXML):
-                        if "dark" in currentStyleSheet.lower():
+
+            except Exception as e:
+                if not os.path.isfile(packageXML):
+                    if "dark" in currentStyleSheet.lower():
+                        IsDarkTheme = True
+                    else: 
+                        if mw.palette().windowText().color().lightness() > mw.palette().window().color().lightness():
                             IsDarkTheme = True
+                    
 
     return IsDarkTheme
-
-
 darkMode = DarkMode()
 
 
