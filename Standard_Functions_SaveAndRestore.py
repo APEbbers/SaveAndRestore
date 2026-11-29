@@ -290,7 +290,7 @@ def GetNumberFromLetter(Letter):
     return number
 
 
-def ColorConvertor(ColorRGB: [], Alpha: float = 1, Hex=False, KeepHexAlpha=True):
+def ColorConvertor(ColorRGB: list, Alpha: float = 1, Hex=False, KeepHexAlpha=True):
     """
     A single function to convert colors to rgba colors as a tuple of float from 0-1
     ColorRGB:   [255,255,255]
@@ -487,9 +487,9 @@ def RemoveWorkBenchToolbars(Name: str, WorkBenchName: str = "Global") -> None:
 def ReturnXML_Value(
     path: str, ElementName: str, attribKey: str = "", attribValue: str = ""
 ):
-    import xml.etree.ElementTree as ET
+    import defusedxml.ElementTree as ET
     import os
-
+ 
     # Passing the path of the
     # xml document to enable the
     # parsing process
@@ -519,16 +519,20 @@ def ReturnXML_Value_Git(
     ElementName: str = "",
     attribKey: str = "",
     attribValue: str = "",
+    host="https://codeberg.org/",
 ):
     import requests_local as requests
-    import xml.etree.ElementTree as ET
+    import defusedxml.ElementTree as ET
 
     result = None
     try:
+        if host.endswith("/") is False:
+            host = host + "/"
+        
         # Passing the path of the
         # xml document to enable the
         # parsing process
-        url = f"https://raw.githubusercontent.com/{User}/{Repository}/{Branch}/{File}"
+        url = f"{host}/{User}/{Repository}/{Branch}/{File}"
         response = requests.get(url)
         data = response.content
         root = ET.fromstring(data)
@@ -544,92 +548,6 @@ def ReturnXML_Value_Git(
                     result = child.text
     except Exception:
         pass
-    return result
-
-
-def GetGitData(PrintErrors=False):
-    GitInstalled = True
-    import os
-
-    try:
-        import git
-    except ImportError:
-        GitInstalled = False
-
-    commit = None
-    branch = None
-    Contributers = []
-    result = [commit, branch, Contributers]
-
-    git_root = os.path.join(os.path.dirname(__file__), ".git")
-    if os.path.exists(git_root) is False:
-        return result
-    git_head = os.path.join(git_root, "HEAD")
-    if os.path.exists(git_head) is False:
-        return result
-
-    # Read .git/HEAD file
-    with open(git_head, "r") as fd:
-        head_ref = fd.read()
-
-    # Find head file .git/HEAD (e.g. ref: ref/heads/master => .git/ref/heads/master)
-    if not head_ref.startswith("ref: ") and PrintErrors is True:
-        print(f"expected 'ref: path/to/head' in {git_head}")
-        return result
-    head_ref = head_ref[5:].strip()
-
-    # Read commit id from head file
-    head_path = os.path.join(git_root, head_ref)
-    if os.path.exists(head_path) is False and PrintErrors is True:
-        print(f"path {head_path} referenced from {git_head} does not exist")
-        return result
-    # Read the branch version
-    branch = head_path.rsplit("/", 1)[1]
-    with open(head_path, "r") as fd:
-        line = fd.readlines()[0]
-        commit = line.strip()
-
-    # If gitpython is installed, get the list of contributors
-    if GitInstalled is True:
-        repo = git.Repo(git_root)
-        Git = repo.git
-        List = Git.execute(
-            ["git", "shortlog", "-sn", "-e", "--all"],
-            as_process=False,
-            stdout_as_string=True,
-        )
-        UserList = []
-        for line in List.splitlines():
-            Commits = str(line)[: len("  1418  ") - 1]
-            Commits = int(Commits.strip())
-            User = str(line)[len("  1418  ") - 1 :].split("<")[0].strip()
-            email = (
-                str(line)[len("  1418  ") - 1 :].split("<")[1].replace(">", "").strip()
-            )
-
-            UserList.append([Commits, User, email])
-
-        tempList = []
-        for i in range(len(UserList) - 1):
-            User = UserList[i]
-            if User[1] not in Contributers and User[1] != "pre-commit-ci[bot]":
-                Contributers.append(User[1])
-                tempList.append(User)
-            if User[1] in Contributers:
-                for j in range(len(UserList) - 1):
-                    tempUser = UserList[j]
-                    if tempUser[2] == User[2] and tempUser[0] > User[0]:
-                        Contributers.pop()
-                        if (
-                            tempUser[1] not in Contributers
-                            and tempUser[1] != "pre-commit-ci[bot]"
-                        ):
-                            Contributers.append(tempUser[1])
-
-        # get the short commit id
-        commit = repo.git.rev_parse(repo.head, short=True)
-
-    result = [commit, branch, Contributers]
     return result
 
 
@@ -715,7 +633,6 @@ def TranslationsMapping(WorkBenchName: str, string: str):
 
     return result
 
-
 # # Add or update the dict for the Ribbon command panel
 #         self.add_keys_nested_dict(
 #             self.Dict_RibbonCommandPanel,
@@ -731,6 +648,7 @@ def add_keys_nested_dict(dict, keys, default=1):
     Returns:
         bool: True if a new dict is created or modified. Otherwise False
     """
+    result = False
     for key in keys:
         result = False
         if key not in dict:
@@ -822,52 +740,6 @@ def CommandInfoCorrections(CommandName):
         CommandInfo["name"] = ""
     return CommandInfo
 
-
-def addMissingCommands(CommandList: list):
-    MissingCommands = [
-        [
-            "Sketcher_NewSketch",  # commandname
-            "Sketcher_NewSketch",  # iconname
-            "Create sketch",  # menu text
-            "SketcherWorkbench",  # workbench
-        ],
-        ["Draft_Line", "Draft_Line", "Line", "DraftWorkbench"],
-        ["Draft_Move", "Draft_Move", "Move", "DraftWorkbench"],
-        [
-            "Draft_LayerManager",
-            "Draft_LayerManager",
-            "Manage layers...",
-            "DraftWorkbench",
-        ],
-        ["Draft_Snap_Lock", "Draft_Snap_Lock", "Snap lock", "DraftWorkbench"],
-        [
-            "OpenSCAD_ReplaceObject",
-            "OpenSCAD_ReplaceObject",
-            "Replace Object",
-            "OpenSCADWorkbench",
-        ],
-        [
-            "Part_CheckGeometry",
-            "Part_CheckGeometry",
-            "Check Geometry",
-            "OpenSCADWorkbench",
-        ],
-    ]
-
-    CopyList = CommandList.copy()
-
-    for Item in CommandList:
-        isInList = False
-        for MissingCommand in MissingCommands:
-            if Item[0] == MissingCommand:
-                isInList = True
-                break
-
-        if isInList is False:
-            CopyList.append(MissingCommand)
-    return CopyList
-
-
 def returnQiCons_Commands(CommandName, pixmap=""):
     from PySide.QtGui import QIcon
 
@@ -953,14 +825,6 @@ def ReturnWrappedText(text: str, max_length: int = 50, max_Lines=0, returnList=F
         result = wrapped_text
 
     return result
-
-
-def AddToClipboard(Text):
-    import subprocess
-    import platform
-
-    cmd = "clip" if platform.system() == "Windows" else "pbcopy"
-    subprocess.run(cmd, input=Text, text=True, shell=True)
 
 
 def find_cloud_path(Folder="Desktop"):
