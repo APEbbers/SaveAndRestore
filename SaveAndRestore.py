@@ -86,8 +86,8 @@ class SaveAndRestore:
             Button.setText(translate("FreeCAD SaveAndRestore", "Save and Restore"))
             Button.setObjectName("SaveAndRestore")
             Button.setToolTip(
-                f"<b>{translate('FreeCAD SaveAndRestore', 'Save and Restore')} </b>"
-                +f'<p>{translate("FreeCAD SaveAndRestore", "Save and restore FreeCAD's setting files")}</p>'
+                f"<b>{translate('FreeCAD SaveAndRestore', 'Save and Restore')} </b><br></br>"
+                +f'{translate("FreeCAD SaveAndRestore", "Save and restore FreeCAD's setting files")}'
             )
             Button.setIcon(QIcon(os.path.join(pathIcons, "SaveAnRestore.svg")))
 
