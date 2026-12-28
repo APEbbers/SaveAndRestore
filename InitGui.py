@@ -42,7 +42,6 @@ translate = App.Qt.translate
 try:
     print(translate("FreeCAD SaveAndRestore", "Activating Save and restore..."))
     mw = Gui.getMainWindow()
-    SaveAndRestore.SaveAndRestore.ApplicationMenus(SaveAndRestore.SaveAndRestore)
 
     mw.workbenchActivated.connect(SaveAndRestore.run)
 except Exception as e:
