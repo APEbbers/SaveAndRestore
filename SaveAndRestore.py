@@ -134,7 +134,7 @@ class SaveAndRestore:
                     # Check if a addon is changed
                     self.DetectAddOnChange()
 
-            # # Connect the function that runs the macro to the appropriate signal
+            # Connect the function that runs the macro to the appropriate signal
             mw.workbenchActivated.connect(runStartup)
 
         except Exception as e:
