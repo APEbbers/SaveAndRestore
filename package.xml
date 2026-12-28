@@ -23,12 +23,12 @@
 
   <url type="readme">https://github.com/APEbbers/SaveAndRestore/blob/main/README.md</url>
 
-  <icon>Resources/icons/SaveAnRestore.svg</icon>
+  <icon>Resources/icons/SaveAndRestore.svg</icon>
 
   <content>
     <workbench>
       <freecadmin>0.21.0</freecadmin>
-      <icon>Resources/icons/SaveAnRestore.svg</icon>
+      <icon>Resources/icons/SaveAndRestore.svg</icon>
       <subdirectory>./</subdirectory>
       <depend type="python">defusedxml</depend>
     </workbench>
