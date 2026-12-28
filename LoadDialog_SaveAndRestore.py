@@ -109,7 +109,7 @@ class LoadDialog(ui_Dialog.Ui_Dialog):
             PackageXML, "url", "type", "website"
         )
         
-        self.form.setWindowIcon(QIcon(os.path.join(pathIcons, "SaveAnRestore.svg")))
+        self.form.setWindowIcon(QIcon(os.path.join(pathIcons, "SaveAndRestore.svg")))
 
         # Connect the save function
         def on_saveSettings_clicked():

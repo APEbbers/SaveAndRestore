@@ -89,7 +89,7 @@ class SaveAndRestore:
                 f"<b>{translate('FreeCAD SaveAndRestore', 'Save and Restore')} </b><br></br>"
                 +f'{translate("FreeCAD SaveAndRestore", "Save and restore FreeCAD's setting files")}'
             )
-            Button.setIcon(QIcon(os.path.join(pathIcons, "SaveAnRestore.svg")))
+            Button.setIcon(QIcon(os.path.join(pathIcons, "SaveAndRestore.svg")))
 
             def LoadDialog():
                 LoadDialog_SaveAndRestore.main()
@@ -134,7 +134,7 @@ class SaveAndRestore:
                     # Check if a addon is changed
                     self.DetectAddOnChange()
 
-            # # Connect the function that runs the macro to the appropriate signal
+            # Connect the function that runs the macro to the appropriate signal
             mw.workbenchActivated.connect(runStartup)
 
         except Exception as e:
